@@ -47,7 +47,6 @@ pipeline {
     }
 
     stage('Docker Hub Push') {
-      when { branch 'main' }
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub-user',
           usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_TOKEN')]) {
@@ -66,7 +65,6 @@ pipeline {
     }
 
     stage('Kubernetes Deploy') {
-      when { branch 'main' }
       steps {
         echo 'Configure a Kubernetes agent/context and update image names in kubernetes/ before enabling deploy.'
         // Example:
