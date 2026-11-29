@@ -2,7 +2,7 @@ pipeline {
   agent any
 
   environment {
-    DOCKERHUB_REPO = 'YOUR_DOCKERHUB_USERNAME/jala-mitra'
+    DOCKERHUB_REPO = 'sunilreddy7/jala-mitra'
     BACKEND_IMAGE = "${DOCKERHUB_REPO}-backend"
     FRONTEND_IMAGE = "${DOCKERHUB_REPO}-frontend"
   }
