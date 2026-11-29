@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: jala-mitra-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-jalamitra}
+      MYSQL_USER: ${MYSQL_USER:-jalamitra}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-change-me-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [jala-net]
+
+  backend:
+    build: ./app/backend
+    container_name: jala-mitra-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-jalamitra}?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-jalamitra}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-change-me-local}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SERVER_PORT: 8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8086:8080"
+    networks: [jala-net]
+
+  frontend:
+    build:
+      context: ./app/frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+    container_name: jala-mitra-frontend
+    depends_on: [backend]
+    ports:
+      - "5173:80"
+    networks: [jala-net]
+
+volumes:
+  mysql_data:
+
+networks:
+  jala-net:

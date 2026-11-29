@@ -1,0 +1,19 @@
+services:
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks: [jala-net]
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: change-this-password
+    networks: [jala-net]
+
+networks:
+  jala-net:
+    external: true

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jala-mitra-frontend
+  namespace: jala-mitra
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jala-mitra-frontend
+  template:
+    metadata:
+      labels:
+        app: jala-mitra-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: YOUR_DOCKERHUB_USERNAME/jala-mitra-frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jala-mitra-frontend
+  namespace: jala-mitra
+spec:
+  selector:
+    app: jala-mitra-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30081
+  type: NodePort
