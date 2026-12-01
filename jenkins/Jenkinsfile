@@ -34,9 +34,12 @@ pipeline {
     withSonarQubeEnv('SonarQube') {
       dir('app/backend') {
         sh '''
-          mvn -B clean verify sonar:sonar \
-            -Dsonar.projectKey=jala-mitra
-        '''
+           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar \
+             -Dsonar.projectKey=JALA-MITRA
+         '''
+          
+            
+        
       }
     }
   }
