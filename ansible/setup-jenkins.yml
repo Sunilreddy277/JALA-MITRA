@@ -1,0 +1,22 @@
+---
+- name: Setup Jenkins Server
+  hosts: jenkins
+  become: true
+
+  tasks:
+    - name: Create Jenkins data volume
+      community.docker.docker_volume:
+        name: jenkins_home
+
+    - name: Run Jenkins container
+      community.docker.docker_container:
+        name: jenkins
+        image: jenkins/jenkins:lts-jdk21
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "8077:8080"
+          - "50000:50000"
+        volumes:
+          - jenkins_home:/var/jenkins_home
+        memory: 768m

@@ -1,0 +1,108 @@
+---
+- name: Create JALA MITRA DevOps Servers on AWS
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    aws_region: ap-south-1
+    vpc_id: vpc-025d2ba9f9f4af976
+    subnet_id: subnet-03d180e2e2cf82896
+    key_name: project-key
+
+  tasks:
+    - name: Create DevOps security group
+      amazon.aws.ec2_security_group:
+        name: jala-mitra-devops-sg
+        description: Security group for JALA MITRA DevOps servers
+        vpc_id: "{{ vpc_id }}"
+        region: "{{ aws_region }}"
+        rules:
+          - proto: tcp
+            ports: [22]
+            cidr_ip: 49.207.52.229/32
+            rule_desc: SSH access - restrict after creation
+          - proto: tcp
+            ports: [8080]
+            cidr_ip: 49.207.52.229/32
+            rule_desc: Jenkins
+          - proto: tcp
+            ports: [9000]
+            cidr_ip: 49.207.52.229/32
+            rule_desc: SonarQube
+          - proto: tcp
+            ports: [8081]
+            cidr_ip: 49.207.52.229/32
+            rule_desc: Nexus
+        state: present
+      register: devops_sg
+
+    - name: Launch Jenkins server
+      amazon.aws.ec2_instance:
+        name: JALA-MITRA-Jenkins
+        region: "{{ aws_region }}"
+        instance_type: t3.small
+        image_id: ami-032eca770b5d15e72
+        key_name: "{{ key_name }}"
+        vpc_subnet_id: "{{ subnet_id }}"
+        security_group: "{{ devops_sg.group_id }}"
+        network:
+          assign_public_ip: true
+        volumes:
+          - device_name: /dev/sda1
+            ebs:
+              volume_size: 20
+              volume_type: gp3
+              delete_on_termination: true
+        state: running
+        wait: true
+      register: jenkins_server
+
+    - name: Launch SonarQube server
+      amazon.aws.ec2_instance:
+        name: JALA-MITRA-SonarQube
+        region: "{{ aws_region }}"
+        instance_type: t3.large
+        image_id: ami-032eca770b5d15e72
+        key_name: "{{ key_name }}"
+        vpc_subnet_id: "{{ subnet_id }}"
+        security_group: "{{ devops_sg.group_id }}"
+        network:
+          assign_public_ip: true
+        volumes:
+          - device_name: /dev/sda1
+            ebs:
+              volume_size: 20
+              volume_type: gp3
+              delete_on_termination: true
+        state: running
+        wait: true
+      register: sonar_server
+
+    - name: Launch Nexus server
+      amazon.aws.ec2_instance:
+        name: JALA-MITRA-Nexus
+        region: "{{ aws_region }}"
+        instance_type: t3.small
+        image_id: ami-032eca770b5d15e72
+        key_name: "{{ key_name }}"
+        vpc_subnet_id: "{{ subnet_id }}"
+        security_group: "{{ devops_sg.group_id }}"
+        network:
+          assign_public_ip: true
+        volumes:
+          - device_name: /dev/sda1
+            ebs:
+              volume_size: 20
+              volume_type: gp3
+              delete_on_termination: true
+        state: running
+        wait: true
+      register: nexus_server
+
+    - name: Display server public IPs
+      ansible.builtin.debug:
+        msg:
+          - "Jenkins: {{ jenkins_server.instances[0].public_ip_address }}"
+          - "SonarQube: {{ sonar_server.instances[0].public_ip_address }}"
+          - "Nexus: {{ nexus_server.instances[0].public_ip_address }}"

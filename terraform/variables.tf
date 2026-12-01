@@ -13,6 +13,7 @@ variable "instance_type" {
 variable "key_name" {
   description = "Existing EC2 key pair name in the selected region"
   type        = string
+  default     = "project-key"
 }
 
 variable "allowed_ssh_cidr" {

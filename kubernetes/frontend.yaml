@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: YOUR_DOCKERHUB_USERNAME/jala-mitra-frontend:latest
+          image: sunilreddy7/jala-mitra-frontend:14
           ports:
             - containerPort: 80
           resources:

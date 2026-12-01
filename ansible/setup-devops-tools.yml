@@ -1,0 +1,101 @@
+
+---
+- name: Prepare all DevOps servers
+  hosts: devops
+  become: true
+  tasks:
+    - name: Install Docker Python SDK
+      ansible.builtin.apt:
+        name: python3-docker
+        state: present
+        update_cache: true
+
+    - name: Ensure Docker is running
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+
+- name: Deploy Jenkins
+  hosts: jenkins
+  become: true
+  tasks:
+    - name: Create Jenkins volume
+      community.docker.docker_volume:
+        name: jenkins_home
+
+    - name: Start Jenkins container
+      community.docker.docker_container:
+        name: jenkins
+        image: jenkins/jenkins:lts-jdk21
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "8080:8080"
+        volumes:
+          - jenkins_home:/var/jenkins_home
+        memory: 1g
+
+
+- name: Deploy SonarQube
+  hosts: sonarqube
+  become: true
+  tasks:
+    - name: Configure kernel memory map
+      ansible.posix.sysctl:
+        name: vm.max_map_count
+        value: "524288"
+        state: present
+        sysctl_set: true
+        reload: true
+
+    - name: Configure file limits
+      ansible.posix.sysctl:
+        name: fs.file-max
+        value: "131072"
+        state: present
+        sysctl_set: true
+        reload: true
+
+    - name: Create SonarQube volume
+      community.docker.docker_volume:
+        name: sonar_data
+
+    - name: Start SonarQube container
+      community.docker.docker_container:
+        name: sonarqube
+        image: sonarqube:lts-community
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "9000:9000"
+        volumes:
+          - sonar_data:/opt/sonarqube/data
+        memory: 5g
+        ulimits:
+          - "nofile:65536:65536"
+          - "nproc:4096:4096"
+
+
+- name: Deploy Nexus
+  hosts: nexus
+  become: true
+  tasks:
+    - name: Create Nexus volume
+      community.docker.docker_volume:
+        name: nexus_data
+
+    - name: Start Nexus container
+      community.docker.docker_container:
+        name: nexus
+        image: sonatype/nexus3:latest
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "8081:8081"
+        volumes:
+          - nexus_data:/nexus-data
+        memory: 3g
+        memory_swap: 3g
+
