@@ -6,7 +6,7 @@ pipeline {
     DOCKERHUB_REPO = 'sunilreddy7/jala-mitra'
     BACKEND_IMAGE = "${DOCKERHUB_REPO}-backend"
     FRONTEND_IMAGE = "${DOCKERHUB_REPO}-frontend"
-    NEXUS_URL = 'http://13.233.24.54:8081/repository/maven-releases/'
+    NEXUS_URL = 'http://10.40.1.16:8081/repository/maven-releases/'
   }
 
   stages {
