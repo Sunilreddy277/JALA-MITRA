@@ -5,7 +5,7 @@ import {
   Send, CheckCircle2, AlertTriangle
 } from 'lucide-react'
 
-const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+const API = import.meta.env.VITE_API_BASE_URL || ''
 
 const STATES = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar',

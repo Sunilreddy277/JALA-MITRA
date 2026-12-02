@@ -12,3 +12,9 @@ inventory.ini
 *.pem
 *.key
 .DS_Store
+
+# Sensitive Terraform variables
+*.tfvars
+
+# Backup files
+*.backup
