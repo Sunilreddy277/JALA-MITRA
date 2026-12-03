@@ -67,6 +67,7 @@ pipeline {
   </servers>
 </settings>
 EOF
+
               mvn -B org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy-file \
                 -DgroupId=com.jalamitra \
                 -DartifactId=jala-mitra \
@@ -114,8 +115,35 @@ EOF
     }
 
     stage('Kubernetes Deploy') {
+      agent {
+        label 'minikube-agent'
+      }
       steps {
-        echo 'Configure Kubernetes agent/context before enabling deployment.'
+        checkout scm
+
+        sh '''
+          echo "Checking Kubernetes connection..."
+          kubectl get nodes
+
+          echo "Deploying JALA MITRA backend..."
+          kubectl set image deployment/jala-mitra-backend \
+            backend=$BACKEND_IMAGE:$BUILD_NUMBER -n jala-mitra
+
+          echo "Deploying JALA MITRA frontend..."
+          kubectl set image deployment/jala-mitra-frontend \
+            frontend=$FRONTEND_IMAGE:$BUILD_NUMBER -n jala-mitra
+
+          echo "Waiting for backend rollout..."
+          kubectl rollout status deployment/jala-mitra-backend \
+            -n jala-mitra --timeout=300s
+
+          echo "Waiting for frontend rollout..."
+          kubectl rollout status deployment/jala-mitra-frontend \
+            -n jala-mitra --timeout=300s
+
+          echo "Checking final pods..."
+          kubectl get pods -n jala-mitra
+        '''
       }
     }
   }
