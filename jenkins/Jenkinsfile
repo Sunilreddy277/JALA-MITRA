@@ -130,7 +130,7 @@ EOF
          kubectl config current-context
          kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
         echo
-       curl -k --max-time 10 -sS -w '\nHTTP %{http_code}\n' https://127.0.0.1:32776/readyz
+       curl -k --max-time 10 -sS -w '\nHTTP %{http_code}\n' https://127.0.0.1:32781/readyz
        echo "=== END DIAGNOSTICS ==="
           echo "Checking Kubernetes connection..."
           kubectl get nodes
