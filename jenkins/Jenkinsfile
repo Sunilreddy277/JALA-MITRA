@@ -1,4 +1,5 @@
 
+
 pipeline {
   agent any
 
@@ -122,6 +123,15 @@ EOF
         checkout scm
 
         sh '''
+         echo "=== AGENT DIAGNOSTICS ==="
+         whoami
+         echo "HOME=$HOME" 
+         echo "KUBECONFIG=$KUBECONFIG"
+         kubectl config current-context
+         kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
+        echo
+       curl -k --max-time 10 -sS -w '\nHTTP %{http_code}\n' https://127.0.0.1:32771/readyz
+       echo "=== END DIAGNOSTICS ==="
           echo "Checking Kubernetes connection..."
           kubectl get nodes
 
