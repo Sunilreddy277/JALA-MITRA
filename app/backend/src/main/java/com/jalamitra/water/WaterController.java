@@ -6,7 +6,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/water")
-@CrossOrigin(origins = {"http://localhost:5173"})
+@CrossOrigin(originPatterns = {"http://localhost:*", "http://127.0.0.1:*"})
 public class WaterController {
     public record Reading(String city, String source, int levelPercent,
                           String condition, Instant recordedAt, boolean simulated) {}
